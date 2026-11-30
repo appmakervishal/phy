@@ -19,9 +19,361 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="./styles.css" />
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-sky-100 selection:text-sky-900">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Top Smart-Board Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="brand-title">Physics Test Board</span>
+          <div id="header-slide-meta" class="slide-meta">
+            <span aria-hidden="true">·</span>
+            <span id="meta-sheet" class="mono-num strong">Sheet 01/50</span>
+            <span aria-hidden="true">·</span>
+            <span id="meta-part">Part A</span>
+            <span aria-hidden="true">·</span>
+            <span id="meta-title" class="meta-title-text">Electric circuit</span>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <div class="time-item">
+            <svg class="icon-sm accent-icon hide-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span class="time-label hide-lg">Live</span>
+            <span id="live-time" class="mono-num time-val-strong">--:--:--</span>
+          </div>
+          <span class="time-sep hide-sm" aria-hidden="true">|</span>
+          <div class="time-item hide-sm">
+            <span class="time-label">Start</span>
+            <span id="start-time-display" class="mono-num time-val">--:--</span>
+          </div>
+          <span class="time-sep hide-sm" aria-hidden="true">·</span>
+          <div class="time-item hide-sm">
+            <span class="time-label">End</span>
+            <span id="end-time-display" class="mono-num time-val">--:--</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" id="btn-admin" class="btn btn-outline">
+            <svg id="icon-admin" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="7.5" cy="15.5" r="5.5"></circle>
+              <path d="m21 2-9.6 9.6"></path>
+              <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+            </svg>
+            <span id="label-admin" class="hide-md">Presenter</span>
+          </button>
+
+          <button type="button" id="btn-settings" class="btn btn-outline" aria-label="Open settings">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="21" x2="14" y1="4" y2="4"></line>
+              <line x1="10" x2="3" y1="4" y2="4"></line>
+              <line x1="21" x2="12" y1="12" y2="12"></line>
+              <line x1="8" x2="3" y1="12" y2="12"></line>
+              <line x1="21" x2="16" y1="20" y2="20"></line>
+              <line x1="12" x2="3" y1="20" y2="20"></line>
+              <line x1="14" x2="14" y1="2" y2="6"></line>
+              <line x1="8" x2="8" y1="10" y2="14"></line>
+              <line x1="16" x2="16" y1="18" y2="22"></line>
+            </svg>
+            <span class="hide-sm">Settings</span>
+          </button>
+
+          <button type="button" id="btn-fullscreen" class="btn btn-icon btn-outline" aria-label="Toggle fullscreen" title="Fullscreen smart board">
+            <svg id="icon-fs-enter" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" x2="14" y1="3" y2="10"></line>
+              <line x1="3" x2="10" y1="21" y2="14"></line>
+            </svg>
+            <svg id="icon-fs-exit" class="icon-sm hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 14 10 14 10 20"></polyline>
+              <polyline points="20 10 14 10 14 4"></polyline>
+              <line x1="14" x2="21" y1="10" y2="3"></line>
+              <line x1="3" x2="10" y1="21" y2="14"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Questions Presentation View -->
+      <main id="questions-view" class="questions-main">
+        <div id="question-stage" class="question-stage">
+          <!-- Floating Question Zoom Controls -->
+          <div id="question-zoom-bar" class="zoom-float">
+            <button type="button" id="btn-q-zoom-out" class="zoom-btn" aria-label="Zoom out question">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg>
+            </button>
+            <button type="button" id="btn-q-zoom-reset" class="zoom-readout mono-num" title="Reset to Fit">Fit</button>
+            <button type="button" id="btn-q-zoom-in" class="zoom-btn" aria-label="Zoom in question">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="11" x2="11" y1="8" y2="14"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg>
+            </button>
+          </div>
+
+          <img id="question-img" src="./questions_01.png" alt="Question Sheet 1" class="question-img fit" />
+
+          <div id="question-img-error" class="img-error hidden">
+            <p class="img-error-title" id="img-error-title">Unable to load Sheet 1</p>
+            <p class="img-error-sub" id="img-error-sub"></p>
+            <button type="button" id="btn-retry-img" class="btn btn-primary">Retry</button>
+          </div>
+        </div>
+
+        <!-- Bottom Touch Navigation & Rounding Completion Circle Dock -->
+        <footer class="bottom-dock">
+          <div class="dock-row">
+            <button type="button" id="btn-prev" class="btn btn-nav btn-outline">
+              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              <span>Previous</span>
+            </button>
+
+            <div class="dock-center">
+              <!-- Rounding Completion Circle -->
+              <div class="circle-timer" id="circle-timer">
+                <svg width="60" height="60" viewBox="0 0 60 60" class="circle-svg">
+                  <circle cx="30" cy="30" r="27" fill="none" stroke-width="5" class="ring-track"></circle>
+                  <circle id="timer-ring" cx="30" cy="30" r="27" fill="none" stroke-width="5" stroke-linecap="round" class="ring-progress"></circle>
+                </svg>
+                <div class="circle-label">
+                  <span id="timer-text" class="mono-num">03:30</span>
+                </div>
+              </div>
+
+              <div class="dock-info hide-sm">
+                <div id="dock-sheet-title" class="dock-sheet-title mono-num">Question Sheet 1 / 50</div>
+                <div id="dock-sheet-sub" class="dock-sheet-sub">3.5 min (standard) · 0/50 done</div>
+              </div>
+
+              <div class="dock-tools">
+                <button type="button" id="btn-pause" class="btn btn-tool" aria-label="Pause or resume timer" title="Pause / Resume timer (Presenter)">
+                  <svg id="icon-pause" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                  <svg id="icon-play" class="icon-sm accent-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                </button>
+                <button type="button" id="btn-jump-grid" class="btn btn-tool" aria-label="Open slide grid" title="Jump to slide (Presenter)">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                </button>
+              </div>
+            </div>
+
+            <button type="button" id="btn-next" class="btn btn-nav btn-primary">
+              <span id="label-next">Next</span>
+              <svg id="icon-next-arrow" class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <svg id="icon-next-lock" class="icon-sm hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </button>
+          </div>
+
+          <!-- 50-Slide Rounding Completion Progress Strip -->
+          <div id="progress-strip" class="progress-strip" aria-label="50 question sheets progress"></div>
+        </footer>
+      </main>
+
+      <!-- Answers View (Unlocked after Sheet 50 via password) -->
+      <section id="answers-view" class="answers-view hidden">
+        <div class="answers-toolbar">
+          <div class="answers-toolbar-left">
+            <button type="button" id="btn-back-questions" class="btn btn-outline">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+              <span>Back to Questions</span>
+            </button>
+            <span class="answers-unlocked-label">Answer Key Unlocked</span>
+          </div>
+
+          <div class="segmented-control" role="tablist">
+            <button type="button" id="tab-by-sheet" class="seg-btn active">By Sheet (50)</button>
+            <button type="button" id="tab-full-key" class="seg-btn">answers.txt (1–132)</button>
+          </div>
+
+          <div class="answers-toolbar-right">
+            <div class="zoom-group">
+              <button type="button" id="btn-ans-zoom-out" class="zoom-btn" aria-label="Zoom out answers">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg>
+              </button>
+              <span id="ans-zoom-readout" class="mono-num zoom-percent">110%</span>
+              <button type="button" id="btn-ans-zoom-in" class="zoom-btn" aria-label="Zoom in answers">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="11" x2="11" y1="8" y2="14"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg>
+              </button>
+              <button type="button" id="btn-ans-zoom-reset" class="zoom-btn" aria-label="Reset answers zoom" title="Reset zoom to 100%">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+              </button>
+            </div>
+
+            <button type="button" id="btn-relock-answers" class="btn btn-outline">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              <span class="hide-sm">Lock Answers</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="answers-scroll">
+          <div id="answers-zoom-canvas" class="answers-zoom-canvas"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Sheet Preview Modal (inside Answers view) -->
+    <div id="preview-modal" class="modal-backdrop hidden">
+      <div class="modal-card modal-xl">
+        <div class="modal-header">
+          <div>
+            <div id="preview-meta" class="modal-sub"></div>
+            <h3 id="preview-title" class="modal-title"></h3>
+          </div>
+          <div class="modal-header-actions">
+            <div class="zoom-group">
+              <button type="button" id="btn-prev-zoom-out" class="zoom-btn" aria-label="Zoom out preview">−</button>
+              <span id="prev-zoom-readout" class="mono-num zoom-percent">120%</span>
+              <button type="button" id="btn-prev-zoom-in" class="zoom-btn" aria-label="Zoom in preview">+</button>
+            </div>
+            <button type="button" id="btn-close-preview" class="btn btn-icon btn-ghost" aria-label="Close preview">✕</button>
+          </div>
+        </div>
+        <div class="preview-body">
+          <img id="preview-img" src="" alt="" class="preview-img" />
+        </div>
+        <div id="preview-answers-bar" class="preview-footer"></div>
+      </div>
+    </div>
+
+    <!-- Jump Grid Modal (Presenter Only) -->
+    <div id="jump-modal" class="modal-backdrop hidden">
+      <div class="modal-card modal-lg">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title">All 50 Question Sheets</h2>
+            <p class="modal-sub">Tap any sheet to jump directly · Checkmark indicates completed</p>
+          </div>
+          <div class="modal-header-actions">
+            <button type="button" id="btn-jump-open-answers" class="btn btn-emerald">Open Answers</button>
+            <button type="button" id="btn-close-jump" class="btn btn-icon btn-ghost" aria-label="Close slide grid">✕</button>
+          </div>
+        </div>
+        <div id="jump-grid-body" class="jump-grid"></div>
+      </div>
+    </div>
+
+    <!-- Settings Modal (Presenter Only) -->
+    <div id="settings-modal" class="modal-backdrop hidden">
+      <div class="modal-card modal-md">
+        <div class="modal-header">
+          <h2 class="modal-title">Smart Board &amp; Timer Settings</h2>
+          <button type="button" id="btn-close-settings" class="btn btn-icon btn-ghost" aria-label="Close settings">✕</button>
+        </div>
+        <div class="modal-body settings-body">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Auto-Forward Slides</div>
+              <div class="setting-desc">Automatically advance when the circular countdown reaches zero.</div>
+            </div>
+            <button type="button" id="toggle-autoforward" class="switch" role="switch" aria-checked="true">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+
+          <div class="duration-grid">
+            <div class="duration-box">
+              <div class="setting-title">Standard Sheet Duration</div>
+              <div class="setting-desc">Default 3.5 min (1–3 questions)</div>
+              <div class="stepper">
+                <button type="button" id="btn-std-minus" class="stepper-btn" aria-label="Decrease standard duration">−</button>
+                <span class="mono-num stepper-val"><span id="val-std-min">3.5</span> <small>min</small></span>
+                <button type="button" id="btn-std-plus" class="stepper-btn" aria-label="Increase standard duration">+</button>
+              </div>
+            </div>
+
+            <div class="duration-box">
+              <div class="setting-title">Long Sheet Duration</div>
+              <div class="setting-desc">Default 4.5 min (4–5 questions)</div>
+              <div class="stepper">
+                <button type="button" id="btn-long-minus" class="stepper-btn" aria-label="Decrease long sheet duration">−</button>
+                <span class="mono-num stepper-val"><span id="val-long-min">4.5</span> <small>min</small></span>
+                <button type="button" id="btn-long-plus" class="stepper-btn" aria-label="Increase long sheet duration">+</button>
+              </div>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Schedule &amp; Auto-Lock at End Time</div>
+              <div class="setting-desc">Locks the screen with a password prompt when live time reaches Ending Time.</div>
+            </div>
+            <button type="button" id="toggle-endlock" class="switch" role="switch" aria-checked="true">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+
+          <div class="time-inputs-grid">
+            <div>
+              <label for="input-start-time" class="input-label">Starting Time</label>
+              <input type="time" id="input-start-time" class="time-input mono-num" />
+            </div>
+            <div>
+              <label for="input-end-time" class="input-label">Ending Time (Auto-Lock)</label>
+              <input type="time" id="input-end-time" class="time-input mono-num" />
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Lock Forward / Backward to Presenter Only</div>
+              <div class="setting-desc">Prevents students on the touch board from tapping Next or Previous unless presenter mode is unlocked.</div>
+            </div>
+            <button type="button" id="toggle-navlock" class="switch" role="switch" aria-checked="false">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-footer settings-footer">
+          <div class="footer-left-actions">
+            <button type="button" id="btn-restart-test" class="btn btn-outline">Restart Sheet 1</button>
+            <button type="button" id="btn-lock-now" class="btn btn-danger-outline">Lock Board Now</button>
+          </div>
+          <button type="button" id="btn-settings-done" class="btn btn-primary">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Password Modal -->
+    <div id="password-modal" class="modal-backdrop lock-backdrop hidden">
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <div>
+            <h2 id="pw-title" class="modal-title">Presenter Access Required</h2>
+            <p id="pw-desc" class="modal-sub">Enter password to continue.</p>
+          </div>
+          <button type="button" id="btn-close-pw" class="btn btn-icon btn-ghost" aria-label="Close password dialog">✕</button>
+        </div>
+        <form id="pw-form" class="modal-body pw-form">
+          <div>
+            <label for="pw-input" class="input-label">Access Password</label>
+            <div class="pw-input-wrap">
+              <input type="password" id="pw-input" class="pw-input" placeholder="Enter password" autocomplete="off" />
+              <button type="button" id="btn-toggle-pw-vis" class="pw-eye-btn" aria-label="Show password">Show</button>
+            </div>
+            <p id="pw-error" class="pw-error hidden" role="alert">Incorrect password. Please try again.</p>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="pw-keep-unlocked" checked />
+            <span>Keep presenter controls unlocked until manually locked</span>
+          </label>
+
+          <div class="pw-actions">
+            <button type="button" id="btn-cancel-pw" class="btn btn-outline">Cancel</button>
+            <button type="submit" class="btn btn-primary">Unlock</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="./app.js" defer></script>
   </body>
 </html>
